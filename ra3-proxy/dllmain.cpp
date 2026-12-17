@@ -13,6 +13,7 @@ found in the LICENSE file in the root directory of this source tree.
 #include "EncTypeXCipher.hpp"
 
 #include "GameVersion.h"
+#include "WineNativeCrt.hpp"
 #include "patch/RA3/PatchSSL.hpp"
 #include "patch/RA3/PatchAuthKey.hpp"
 #include "patch/RA3/RA3BNDelegate.hpp"
@@ -871,6 +872,15 @@ DWORD WINAPI Main(LPVOID lpReserved) {
 
     BOOST_LOG_TRIVIAL(info) << "pid: " << GetCurrentProcessId();
 
+    // Identify the game before installing hooks or patching code. The MSVCR80
+    // guard has to run first: if this launch loaded Wine's built-in CRT, it
+    // sets the Microsoft override for the next launch, prompts and stops this
+    // launch before it can reach a match.
+    GameVersion::GetInstance();
+    if (WineNativeCrt::EnforceNativeMsvcr80(config->wineNativeMSVCR80)) {
+        ExitProcess(0);
+    }
+
     if (setDetoursForSocket() &&
         setDetoursForShell()) {
         BOOST_LOG_TRIVIAL(info) << "Detour function set.";
@@ -878,9 +888,6 @@ DWORD WINAPI Main(LPVOID lpReserved) {
     else {
         BOOST_LOG_TRIVIAL(error) << "Failed to set detour function.";
     }
-
-    // Identify game version
-    GameVersion::GetInstance();
 
     if (config->patchSSL) {
         const PatchSSL* sslPatch = &PatchSSL::GetInstance();

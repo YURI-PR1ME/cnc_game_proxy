@@ -113,11 +113,13 @@
     <ClInclude Include="PeerchatCipher.hpp" />
     <ClInclude Include="EncTypeXCipher.hpp" />
     <ClInclude Include="util.h" />
+    <ClInclude Include="WineNativeCrt.hpp" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Config.cpp" />
     <ClCompile Include="dllmain.cpp" />
     <ClCompile Include="GameVersion.cpp" />
+    <ClCompile Include="WineNativeCrt.cpp" />
     <ClCompile Include="patch\RA3\PatchAuthKey.cpp" />
     <ClCompile Include="patch\RA3\PatchSSL.cpp" />
     <ClCompile Include="patch\RA3\RA3BNDelegate.cpp" />

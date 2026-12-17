@@ -39,6 +39,10 @@ public:
 	std::string ra3bnLogFolder;   // where their DLL writes its log; empty = their client's logs folder
 	INT ra3bnWaitSeconds;         // how long to wait for the game window
 
+	/* Wine: stop a game that loaded Wine's built-in MSVCR80, set the Microsoft
+	   runtime override for the next launch and ask the user to restart. */
+	bool wineNativeMSVCR80;
+
 	/* Proxy */
 	bool proxy_enable;
 	USHORT proxyListenPort;

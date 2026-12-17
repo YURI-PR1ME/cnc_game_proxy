@@ -27,6 +27,9 @@
     "proxy": {
         "enable": false
     },
+    "wine": {
+        "nativeMSVCR80": true
+    },
     "game": {
         "gameKey": ""
     }

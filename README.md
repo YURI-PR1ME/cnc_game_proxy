@@ -9,6 +9,7 @@ A Windows DLL library that enables **Red Alert 3, Tiberium Wars, and Kane's Wrat
 - DNS redirection for GameSpy endpoints
 - Decryption logging for research and debugging
 - Configurable via JSON or INI files
+- On Wine/CrossOver, switches games that loaded Wine's built-in `MSVCR80.dll` to Microsoft's runtime to avoid desync
 
 ## Supported Servers
 
@@ -202,6 +203,7 @@ Then you need to add that to your config file as so `"login": "my_cool_pc",` and
 | ra3bn | clientDll | "" | Full path to their `NativeDll.dll`. Empty autodetects |
 | ra3bn | logFolder | "" | Where their DLL writes its log. Empty uses their client's `logs` folder |
 | ra3bn | waitSeconds | 120 | How long to wait for the game window before giving up |
+| wine | nativeMSVCR80 | true | Under Wine, stop a game that loaded Wine's MSVCR80, set the Microsoft runtime override for the next launch and ask for a restart |
 | proxy | enable | true | Enable the local SSL proxy (listens on port 18840) |
 | proxy | destinationPort | 18840 | Port to forward traffic to on `hostnames.login` |
 | proxy | listenPort | 18840 | Port that our proxy listens on. `18840` for RA3, `18760` for KW, `18310` for TW |
@@ -218,6 +220,50 @@ across hosts can also set `available` and `ms1` (both default to `master`) and
 Log levels: `0=trace, 1=debug, 2=info, 3=warning, 4=error, 5=fatal`
 
 When `proxy.enable` is true, the game's FESL connections are redirected to `localhost:listenPort` where the local proxy intercepts them and forwards to `hostnames.login` on `proxy.destinationPort`.
+
+## Wine MSVCR80 desync guard
+
+The games that use the VC80 runtime (Red Alert 3, Tiberium Wars and Kane's Wrath)
+import `MSVCR80.dll`. Wine's built-in implementation of that runtime does not always
+produce the same results as Microsoft's, which can show up as desync in multiplayer.
+The proxy is loaded after the game's CRT, so it cannot replace the runtime in the
+current process. Instead, when it detects that the game loaded Wine's built-in
+MSVCR80, it:
+
+1. Writes a Wine per-application override for the game executable:
+   `HKCU\Software\Wine\AppDefaults\<game exe>\DllOverrides`, with `msvcr80=native`
+   and `*msvcr80=native`. The override is only written when a Microsoft x86
+   `MSVCR80.dll` is present in WinSxS or the Windows system directories.
+2. Shows a message and stops the current launch. The game must be started again.
+3. On the next launch (unless a launcher explicitly forces the built-in runtime) the
+   game loads Microsoft's MSVCR80. The same check inspects the module actually
+   loaded. If Microsoft's runtime is still not available, the launch is stopped and
+   the message asks you to install Microsoft Visual C++ 2005 SP1 (x86) in the Wine
+   prefix.
+
+The guard only acts under Wine and only in the actual game processes this proxy
+recognises (`ra3_1.12.game`, `ra3_1.13.game`, `cnc3game.dat`, `cnc3ep1.dat`). An
+outer launcher that happens to load `winmm.dll` is not interrupted.
+
+Detection does not trust the module path alone. The loaded `msvcr80.dll` file is
+checked for Wine's `Wine builtin DLL` marker and its `__wine` debug exports; the
+path, image size, marker result and SHA-256 are written to the proxy log. If the
+result is uncertain the game is not interrupted.
+
+The override persists across launches so the check does not ask for a restart every
+time. To undo it, delete the `msvcr80` and `*msvcr80` values under
+`HKCU\Software\Wine\AppDefaults\<game exe>\DllOverrides` (for example with
+`winecfg` or `regedit`). If a launcher sets `WINEDLLOVERRIDES` for `msvcr80`, that
+environment override can take precedence over the registry value; remove it or
+change it to `native`. To disable the guard, set:
+
+```json
+{
+    "wine": {
+        "nativeMSVCR80": false
+    }
+}
+```
 
 ## Research & Debugging
 

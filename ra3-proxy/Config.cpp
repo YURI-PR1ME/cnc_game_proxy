@@ -44,6 +44,9 @@ Config::Config()
 	ra3bnLogFolder = pt.get("ra3bn.logFolder", "");
 	ra3bnWaitSeconds = pt.get("ra3bn.waitSeconds", 120);
 
+	// Section - Wine
+	wineNativeMSVCR80 = pt.get("wine.nativeMSVCR80", true);
+
 	// Section - Proxy
 	proxy_enable = pt.get("proxy.enable", true);
 	proxyListenPort = pt.get("proxy.listenPort", static_cast<USHORT>(18840));

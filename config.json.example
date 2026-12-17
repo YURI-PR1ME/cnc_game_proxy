@@ -15,6 +15,9 @@
         "destinationPort": 18840,
         "secure": false
     },
+    "wine": {
+        "nativeMSVCR80": true
+    },
     "game": {
         "gameKey": "",
         "gsDomain": "gamespy.com"
