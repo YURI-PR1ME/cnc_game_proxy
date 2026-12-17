@@ -241,6 +241,15 @@ MSVCR80, it:
    the message asks you to install Microsoft Visual C++ 2005 SP1 (x86) in the Wine
    prefix.
 
+This project does not ship `MSVCR80.dll`. Install Microsoft's
+[Visual C++ 2005 SP1 (x86) redistributable](https://www.microsoft.com/en-us/download/details.aspx?id=26347)
+in the Wine prefix; `winetricks vcrun2005` is a convenient way to do that in a
+Wine prefix. The runtime is a Microsoft binary and is deliberately not tracked in
+this source repository (`*.dll` is ignored). The installer puts the CRT
+side-by-side assembly in WinSxS, which is what the game's VC80 manifest and the
+override select. A loose `msvcr80.dll` copied next to the executable is not used
+when the manifest resolves the CRT through WinSxS.
+
 The guard only acts under Wine and only in the actual game processes this proxy
 recognises (`ra3_1.12.game`, `ra3_1.13.game`, `cnc3game.dat`, `cnc3ep1.dat`). An
 outer launcher that happens to load `winmm.dll` is not interrupted.
